@@ -106,10 +106,3 @@ Greedy는 일부 선택 그룹에서 제약을 충족하는 전체 순서를 찾
 
 도로와 경계 데이터 및 지도 타일은 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)의 자료를 사용합니다. OpenStreetMap 데이터는 ODbL에 따라 제공됩니다. 주소 검색은 [Nominatim 사용 정책](https://operations.osmfoundation.org/policies/nominatim/)을 따릅니다.
 
-## 한계 및 다음 단계
-
-- 노원구 내 실제 OSM 도로의 완전성이나 위치 스냅 정확도에 따라 결과가 달라질 수 있습니다.
-- 차량 운행 시간은 평균 속도 가정이라 교통 예측으로 사용할 수 없습니다.
-- 기본 요금표, 거리 기준, 할인 배분은 실험용 가정입니다.
-- 매칭 그룹 선택은 휴리스틱이고, Exact search도 각 고정 후보 그룹만 최적화합니다.
-- 향후 교통 API, 실제 운임 정책, 개인정보 보호를 검토한 운영용 지오코더와 글로벌 매칭 해법을 연결할 수 있습니다.
