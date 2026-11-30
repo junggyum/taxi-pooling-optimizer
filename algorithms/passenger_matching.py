@@ -1,4 +1,4 @@
-"""Candidate grouping and disjoint-group selection for shared rides."""
+"""합승 후보를 만들고 승객이 겹치지 않도록 그룹을 고릅니다."""
 
 from __future__ import annotations
 
@@ -71,11 +71,11 @@ def match_passengers(
     strategy: str = "efficiency",
     neighbor_limit: int = 6,
 ) -> MatchingResult:
-    """Build bounded candidate groups, check each exact route, then select disjoint groups.
+    """가까운 승객을 합승 후보로 만들고, 가능한 경로인지 확인합니다.
 
-    For 20 requests, candidate generation considers each rider's nearest pickup
-    neighbors to keep the search bounded. Group selection is greedy; it does not
-    claim to solve the global set-packing problem optimally.
+    계산량을 줄이기 위해 각 승객과 가까운 일부 출발지만 비교합니다.
+    조건을 통과한 그룹은 순서대로 고르므로 전체 승객 중 최선의 조합을
+    찾는다고 보장하지는 않습니다.
     """
     if strategy not in {"nearest", "similarity", "efficiency"}:
         raise ValueError("strategy must be nearest, similarity, or efficiency")

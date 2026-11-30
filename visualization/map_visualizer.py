@@ -1,4 +1,4 @@
-"""Folium map rendering for the road-network route results."""
+"""계산한 도로 경로를 지도에 표시합니다."""
 
 from __future__ import annotations
 

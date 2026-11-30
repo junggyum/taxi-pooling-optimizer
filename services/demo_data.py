@@ -1,4 +1,4 @@
-"""Deterministic synthetic requests snapped to real Nowon road nodes."""
+"""노원구 도로 위에 출발지와 목적지를 만드는 가상 승객 자료입니다."""
 
 from __future__ import annotations
 

@@ -1,1 +1,1 @@
-"""Typed project data models."""
+"""프로그램에서 사용하는 자료 구조입니다."""

@@ -1,4 +1,4 @@
-"""OR-Tools pickup-and-delivery solver used as an independent comparison."""
+"""OR-Tools로 합승 경로를 찾아 다른 계산 결과와 비교합니다."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from models.route import RoutePlan, VisitEvent
 
 
 def ortools_route(problem: RouteProblem, time_limit_seconds: int = 2) -> RoutePlan | None:
-    """Solve one pooled group with pickup precedence, capacity, and ride-time limits."""
+    """한 합승 그룹의 승차 순서, 탑승 인원, 우회 시간을 지키는 경로를 찾습니다."""
     try:
         from ortools.constraint_solver import pywrapcp, routing_enums_pb2
     except ImportError as exc:  # pragma: no cover - exercised only in incomplete installs
@@ -19,8 +19,8 @@ def ortools_route(problem: RouteProblem, time_limit_seconds: int = 2) -> RoutePl
     passenger_by_id = problem.passenger_by_id
 
     for start_id, anchor in passenger_by_id.items():
-        # The taxi starts at the anchor rider's pickup with that rider already
-        # onboard. That rider therefore only needs a dropoff event in the model.
+        # 택시는 기준 승객의 출발지에서 시작하고, 기준 승객은 이미 탑승한 상태입니다.
+        # 따라서 기준 승객은 하차 지점만 경로에 추가합니다.
         node_specs: list[tuple[str, str, str]] = [("start", start_id, "start")]
         node_specs.append(("event", start_id, "dropoff"))
         for passenger in problem.passengers:
@@ -102,7 +102,7 @@ def ortools_route(problem: RouteProblem, time_limit_seconds: int = 2) -> RoutePl
                 (problem.solo_times_min[passenger.passenger_id] + passenger.max_detour_min) * 60
             )
             if passenger.passenger_id == start_id:
-                # The anchor rider's trip clock starts at the route's time zero.
+                # 기준 승객의 이동 시간은 택시가 출발할 때부터 계산합니다.
                 solver.Add(time_dimension.CumulVar(dropoff_index) <= max_ride_seconds)
             else:
                 pickup_index = manager.NodeToIndex(pickup_nodes[passenger.passenger_id])
@@ -134,8 +134,8 @@ def ortools_route(problem: RouteProblem, time_limit_seconds: int = 2) -> RoutePl
         try:
             plan = problem.evaluate_sequence(sequence, start_id)
         except (KeyError, ValueError):
-            # The solver sees disconnected pairs as expensive arcs. Reject any
-            # resulting path that still tries to traverse an unreachable road leg.
+            # 연결되지 않은 도로 구간은 큰 비용으로 표시합니다.
+            # 그래도 그런 구간이 포함된 결과는 사용하지 않습니다.
             continue
         if plan.feasible and (
             best is None

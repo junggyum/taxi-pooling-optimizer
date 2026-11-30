@@ -1,1 +1,1 @@
-"""Application services for maps, fares, storage, and simulation."""
+"""지도, 요금, 저장, 시뮬레이션 기능입니다."""

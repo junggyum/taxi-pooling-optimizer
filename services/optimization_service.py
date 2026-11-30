@@ -1,4 +1,4 @@
-"""Coordinates matching, route solvers, virtual fares, and result metrics."""
+"""합승 그룹, 경로, 가상 요금과 결과 요약을 계산합니다."""
 
 from __future__ import annotations
 
@@ -110,7 +110,7 @@ class OptimizationResult:
         pooled_distance = sum(
             outcome.selected_plan.total_distance_km for outcome in self.group_outcomes
         )
-        # Passenger time is compared like-for-like; vehicle time is reported separately.
+        # 승객이 각각 차에 탄 시간의 합과 택시 운행시간을 따로 계산합니다.
         pooled_time = sum(
             sum(outcome.selected_plan.passenger_ride_minutes.values())
             for outcome in self.group_outcomes

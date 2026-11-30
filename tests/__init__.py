@@ -1,1 +1,1 @@
-"""Automated tests for the routing and fare core."""
+"""경로와 요금 계산을 확인하는 자동 테스트입니다."""

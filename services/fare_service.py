@@ -1,4 +1,4 @@
-"""Virtual taxi-fare estimates and distance-savings-based pool discounts."""
+"""가상 택시 요금과 거리 절감에 따른 합승 할인을 계산합니다."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ class FareResult:
 
 
 def estimate_fare(distance_km: float, duration_min: float, settings: FareSettings) -> int:
-    """Return a rounded virtual fare; this is not Seoul's official meter tariff."""
+    """100원 단위로 반올림한 가상 요금을 돌려줍니다. 공식 미터 요금은 아닙니다."""
     extra_distance = max(0.0, distance_km - settings.included_distance_km)
     total = settings.base_fare_won + extra_distance * settings.won_per_km
     total += max(0.0, duration_min) * settings.won_per_minute

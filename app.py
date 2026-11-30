@@ -1,4 +1,4 @@
-"""Streamlit prototype for taxi-pooling simulation in Nowon-gu, Seoul."""
+"""서울 노원구 도로로 택시 합승을 계산하는 화면입니다."""
 
 from __future__ import annotations
 

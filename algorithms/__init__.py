@@ -1,1 +1,1 @@
-"""Matching and route-ordering algorithms."""
+"""합승 그룹과 승하차 순서를 계산하는 기능입니다."""

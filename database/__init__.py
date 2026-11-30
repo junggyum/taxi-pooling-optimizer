@@ -1,1 +1,1 @@
-"""Local simulation history storage."""
+"""이 컴퓨터에 실행 기록을 저장하는 기능입니다."""

@@ -1,4 +1,4 @@
-"""A small, reproducible genetic search over valid pickup/dropoff orders."""
+"""유효한 승하차 순서를 조금씩 바꾸며 짧은 경로를 찾습니다."""
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def _random_valid_sequence(problem: RouteProblem, start_id: str, rng: random.Ran
 
 
 def _repair_order(problem: RouteProblem, start_id: str, order: Sequence[VisitEvent]) -> list[VisitEvent]:
-    """Project a crossover/mutation result onto a valid precedence/capacity order."""
+    """경로 순서를 바꾼 뒤에도 승차와 정원 규칙을 지키도록 고칩니다."""
     rank = {event: index for index, event in enumerate(order)}
     pending = set(_all_events(problem, start_id))
     picked = {start_id}
@@ -106,7 +106,7 @@ def _fitness(
     except (KeyError, ValueError):
         return (1, math.inf), None
     excess = sum(plan.detour_violations.values())
-    # Feasible candidates always outrank infeasible ones; distance is the main objective.
+    # 모든 조건을 지킨 경로를 우선하고, 그중 이동 거리가 짧은 경로를 고릅니다.
     score = plan.total_distance_km + excess * 25.0 + plan.total_duration_min * 0.001
     return ((0 if plan.feasible else 1, score), plan)
 
@@ -118,7 +118,7 @@ def genetic_route(
     mutation_rate: float = 0.18,
     seed: int = 42,
 ) -> RoutePlan | None:
-    """Search valid event orders with selection, order crossover, and swap mutation."""
+    """여러 승하차 순서를 만들고 바꾸어 가며 짧은 경로를 찾습니다."""
     if population_size < 4 or generations < 1:
         raise ValueError("population_size must be at least 4 and generations at least 1")
     if not 0 <= mutation_rate <= 1:

@@ -1,4 +1,4 @@
-"""Exact constrained search for small taxi pools (up to four passengers)."""
+"""최대 네 명의 승하차 순서를 모두 비교해 경로를 찾습니다."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ class RouteProblem:
         events: Sequence[VisitEvent],
         start_passenger_id: str,
     ) -> RoutePlan:
-        """Evaluate a stop sequence. The start rider boards at time zero."""
+        """승하차 순서의 거리와 시간을 계산하고 조건을 확인합니다."""
         passengers = self.passenger_by_id
         if start_passenger_id not in passengers:
             raise ValueError(f"unknown start passenger: {start_passenger_id}")
@@ -129,7 +129,7 @@ class RouteProblem:
 
 
 def exact_route(problem: RouteProblem) -> RoutePlan | None:
-    """Enumerate precedence- and capacity-valid orders and return the shortest feasible route."""
+    """규칙을 지키는 승하차 순서를 비교해 가장 짧은 경로를 돌려줍니다."""
     best: RoutePlan | None = None
     passengers = problem.passenger_by_id
 
@@ -176,7 +176,7 @@ def exact_route(problem: RouteProblem) -> RoutePlan | None:
                 try:
                     leg = problem.leg(current, problem.stop_for(event))
                 except KeyError:
-                    # A one-way or disconnected road pair is simply not a legal next stop.
+                    # 일방통행이거나 도로로 이어지지 않은 곳은 다음 정차지로 쓰지 않습니다.
                     continue
                 choices.append((leg.distance_km, event.kind, event.passenger_id, event, leg))
 

@@ -1,4 +1,4 @@
-"""Road-leg and optimized route result models."""
+"""도로 구간과 계산된 경로 정보를 담는 자료 구조입니다."""
 
 from dataclasses import dataclass, field
 

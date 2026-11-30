@@ -1,4 +1,4 @@
-"""Passenger and stop models used throughout the optimizer."""
+"""승객과 위치 정보를 담는 자료 구조입니다."""
 
 from dataclasses import dataclass
 

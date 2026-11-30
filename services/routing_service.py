@@ -1,4 +1,4 @@
-"""OpenStreetMap road graph loading, geocoding, and directed road routing."""
+"""OpenStreetMap 도로 자료를 불러오고 주소와 경로를 계산합니다."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from models.route import Leg
 
 
 class MapDataError(RuntimeError):
-    """Raised when a map query or road-network operation cannot be completed."""
+    """지도 자료를 찾거나 도로 경로를 계산하지 못했을 때 발생합니다."""
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -40,7 +40,7 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 class RoadRouter:
-    """Route on a cached OSMnx driving graph and keep all estimates labeled as estimates."""
+    """저장된 OSM 도로망을 사용해 차량 경로와 예상 시간을 계산합니다."""
 
     def __init__(self, graph: nx.MultiDiGraph, boundary, graph_path: Path, allow_external_destinations: bool = False):
         self.graph = graph
@@ -62,7 +62,7 @@ class RoadRouter:
         graph_path: str | Path | None = None,
         allow_external_destinations: bool = False,
     ) -> "RoadRouter":
-        """Load the cached Nowon graph or download it once from OpenStreetMap."""
+        """저장된 노원구 도로망을 불러오고, 없으면 OpenStreetMap에서 받습니다."""
         graph_file = Path(graph_path or ROAD_GRAPH_PATH)
         if allow_external_destinations and graph_path is None:
             graph_file = ROAD_NETWORK_DIR / "nowon_drive_external_buffer.graphml"
@@ -87,7 +87,7 @@ class RoadRouter:
                 ox.save_graphml(graph, filepath=graph_file)
 
             graph = cls._ensure_travel_times(graph)
-            # Keep speeds/travel times in the cache so later launches can work offline.
+            # 도로 속도와 이동 시간도 저장해 다음 실행 때 다시 사용할 수 있게 합니다.
             ox.save_graphml(graph, filepath=graph_file)
             return cls(graph, boundary, graph_file, allow_external_destinations)
         except Exception as exc:
@@ -131,7 +131,7 @@ class RoadRouter:
         return bool(self.boundary.covers(Point(longitude, latitude)))
 
     def nearest_node(self, latitude: float, longitude: float) -> int:
-        # A local linear scan is fast for this district-sized graph and needs no SciPy.
+        # 노원구 도로망 크기에서는 직접 비교해도 충분히 빠르며 SciPy가 필요하지 않습니다.
         return min(
             self._node_coordinates,
             key=lambda item: haversine_km(latitude, longitude, item[1], item[2]),
@@ -253,7 +253,7 @@ class RoadRouter:
         return leg
 
     def build_leg_matrix(self, passengers: Sequence[Passenger]) -> dict[tuple[str, str], Leg]:
-        """Build all reachable directed stop-to-stop legs with one Dijkstra run per road node."""
+        """도로로 연결된 정차 지점 사이의 거리와 시간을 미리 계산합니다."""
         locations: dict[str, Location] = {}
         for passenger in passengers:
             locations[passenger.pickup.location_id] = passenger.pickup

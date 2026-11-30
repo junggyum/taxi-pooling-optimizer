@@ -1,4 +1,4 @@
-"""Nearest-next-stop route ordering with pickup, capacity, and detour checks."""
+"""가까운 승하차 지점을 차례로 선택해 경로를 만듭니다."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ def greedy_route(problem: RouteProblem) -> RoutePlan | None:
                     detour = max(0.0, ride - problem.solo_times_min[event.passenger_id])
                     if detour > passengers[event.passenger_id].max_detour_min + 1e-9:
                         continue
-                # Prefer a dropoff on equal distance to release a seat sooner.
+                # 거리가 같으면 먼저 하차시켜 빈 좌석을 확보합니다.
                 priority = 0 if event.kind == "dropoff" else 1
                 choices.append((leg.distance_km, priority, event.passenger_id, event, leg.duration_min))
 

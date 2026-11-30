@@ -1,4 +1,4 @@
-"""Plotly figures for rider savings and algorithm comparisons."""
+"""승객별 절감액과 경로 계산 결과를 그래프로 표시합니다."""
 
 from __future__ import annotations
 

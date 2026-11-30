@@ -1,4 +1,4 @@
-"""Local-only SQLite persistence for simulation summaries."""
+"""실행 요약을 이 컴퓨터의 SQLite 파일에 저장합니다."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from services.optimization_service import OptimizationResult
 
 
 class SimulationStore:
-    """Store simulations on this device; no network calls are made here."""
+    """실행 결과를 이 컴퓨터에 저장하며, 이 과정에서 외부 통신은 하지 않습니다."""
 
     def __init__(self, path: str | Path = DATABASE_PATH) -> None:
         self.path = Path(path)

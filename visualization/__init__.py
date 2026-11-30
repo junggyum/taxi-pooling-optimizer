@@ -1,1 +1,1 @@
-"""Maps and charts for the Streamlit interface."""
+"""화면에 지도와 그래프를 표시합니다."""

@@ -1,4 +1,4 @@
-"""Project settings shared by the UI and service modules."""
+"""화면과 기능에서 함께 사용하는 설정값입니다."""
 
 from pathlib import Path
 
@@ -21,7 +21,7 @@ DEFAULT_DETOUR_MINUTES = 10
 MIN_DEMO_PASSENGERS = 5
 MAX_DEMO_PASSENGERS = 20
 
-# These are demonstration assumptions, not Seoul's official taxi-meter tariff.
+# 아래 요금은 시연용 가정이며 서울시의 공식 미터 요금이 아닙니다.
 DEFAULT_FARE_SETTINGS = {
     "base_fare_won": 4_800,
     "included_distance_km": 1.6,
