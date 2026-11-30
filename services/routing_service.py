@@ -185,7 +185,9 @@ class RoadRouter:
 
     def _make_leg_from_path(self, path: Sequence[int]) -> Leg:
         if len(path) < 2:
-            return Leg(0.0, 0.0, ((float(self.graph.nodes[path[0]]["y"]), float(self.graph.nodes[path[0]]["x"])),), tuple(path))
+            node = self.graph.nodes[path[0]]
+            point = (float(node["y"]), float(node["x"]))
+            return Leg(0.0, 0.0, (point,))
 
         distance_m = 0.0
         duration_seconds = 0.0

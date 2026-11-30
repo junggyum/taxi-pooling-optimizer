@@ -40,6 +40,13 @@ class RoutingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "서울 노원구 안"):
             router.location_from_coordinates("outside", "목적지", 37.65, 127.11)
 
+    def test_single_node_road_path_returns_zero_length_leg(self):
+        router = self._make_router()
+        leg = router._make_leg_from_path([1])
+        self.assertEqual(leg.distance_km, 0.0)
+        self.assertEqual(leg.duration_min, 0.0)
+        self.assertEqual(leg.geometry, ((37.65, 127.05),))
+
     def test_addresses_outside_nowon_are_rejected(self):
         router = self._make_router()
         with patch("services.routing_service.ox.geocode", return_value=(37.65, 127.11)):
