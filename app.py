@@ -30,8 +30,8 @@ st.set_page_config(page_title="AI 택시 합승 최적화", page_icon="🚕", la
 
 
 @st.cache_resource(show_spinner=False)
-def get_router(allow_external_destinations: bool) -> RoadRouter:
-    return RoadRouter.load_or_download(allow_external_destinations=allow_external_destinations)
+def get_router() -> RoadRouter:
+    return RoadRouter.load_or_download()
 
 
 def _sample_data() -> pd.DataFrame:
@@ -62,7 +62,6 @@ def passengers_from_table(
     rows: pd.DataFrame,
     router: RoadRouter,
     input_mode: str,
-    allow_external_destinations: bool,
 ) -> list[Passenger]:
     rows = rows.dropna(how="all").reset_index(drop=True)
     if not MIN_DEMO_PASSENGERS <= len(rows) <= MAX_DEMO_PASSENGERS:
@@ -89,13 +88,12 @@ def passengers_from_table(
             if not pickup_address or not dropoff_address:
                 raise ValueError(f"{passenger_id}: 출발지와 목적지 주소를 모두 입력해 주세요.")
             pickup = router.geocode_address(
-                pickup_address, f"{passenger_id}_PU", f"{passenger_id} 출발지", require_nowon=True
+                pickup_address, f"{passenger_id}_PU", f"{passenger_id} 출발지"
             )
             dropoff = router.geocode_address(
                 dropoff_address,
                 f"{passenger_id}_DO",
                 f"{passenger_id} 목적지",
-                require_nowon=not allow_external_destinations,
             )
         else:
             try:
@@ -110,14 +108,12 @@ def passengers_from_table(
                 f"{passenger_id} 출발지",
                 coordinates[0],
                 coordinates[1],
-                require_nowon=True,
             )
             dropoff = router.location_from_coordinates(
                 f"{passenger_id}_DO",
                 f"{passenger_id} 목적지",
                 coordinates[2],
                 coordinates[3],
-                require_nowon=not allow_external_destinations,
             )
 
         passengers.append(Passenger(
@@ -252,6 +248,7 @@ st.caption("서울 노원구 OSM 도로망 기반 시뮬레이션 · 실시간 �
 with st.sidebar:
     st.header("시뮬레이션 설정")
     input_mode = st.radio("승객 데이터", ["가상 요청", "좌표/CSV 입력", "주소 검색"])
+    st.caption("출발지와 목적지는 서울 노원구 안에서만 입력할 수 있습니다.")
     max_capacity = st.slider("택시 최대 탑승 인원", min_value=2, max_value=4, value=4)
     matching_labels = {
         "거리·우회 효율": "efficiency",
@@ -259,7 +256,6 @@ with st.sidebar:
         "경로 방향 유사도": "similarity",
     }
     strategy_label = st.selectbox("매칭 방식", list(matching_labels))
-    allow_external_destinations = st.checkbox("노원구 밖 목적지 허용 (추가 도로망 필요)", value=False)
     discount_factor = st.slider("거리 절감률 반영 배수", 0.0, 2.0, 1.0, step=0.1)
     max_discount = st.slider("합승 할인 상한", 0, 50, 30, step=5) / 100
 
@@ -283,14 +279,12 @@ rows, submitted, passenger_count, seed = _render_input_form(input_mode, uploaded
 if submitted:
     try:
         with st.spinner("노원구 도로망을 불러오고 승객 경로를 계산하고 있습니다…"):
-            router = get_router(allow_external_destinations)
+            router = get_router()
             if input_mode == "가상 요청":
                 passengers = generate_demo_passengers(router, int(passenger_count), int(seed))
             else:
                 assert rows is not None
-                passengers = passengers_from_table(
-                    rows, router, input_mode, allow_external_destinations
-                )
+                passengers = passengers_from_table(rows, router, input_mode)
             settings = FareSettings(discount_factor=discount_factor, max_discount=max_discount)
             result = optimize_passengers(
                 passengers,
@@ -300,7 +294,7 @@ if submitted:
                 fare_settings=settings,
             )
         st.session_state["last_result"] = result
-        st.session_state["last_external"] = allow_external_destinations
+
         try:
             simulation_id = SimulationStore().save(result)
             st.session_state["last_simulation_id"] = simulation_id
@@ -319,7 +313,7 @@ with results_tab:
     if current_result is None:
         st.markdown("좌측에서 입력 방식을 고르고 **경로와 합승 최적화**를 누르면 결과를 확인할 수 있습니다.")
     else:
-        result_router = get_router(bool(st.session_state.get("last_external", False)))
+        result_router = get_router()
         _render_results(current_result, result_router)
         if st.session_state.get("last_simulation_id"):
             st.caption(f"이번 결과는 이 컴퓨터의 실행 내역 #{st.session_state['last_simulation_id']}에 저장했습니다.")

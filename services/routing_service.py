@@ -42,11 +42,11 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 class RoadRouter:
     """저장된 OSM 도로망을 사용해 차량 경로와 예상 시간을 계산합니다."""
 
-    def __init__(self, graph: nx.MultiDiGraph, boundary, graph_path: Path, allow_external_destinations: bool = False):
+    def __init__(self, graph: nx.MultiDiGraph, boundary, graph_path: Path):
         self.graph = graph
         self.boundary = boundary
         self.graph_path = Path(graph_path)
-        self.allow_external_destinations = allow_external_destinations
+
         self._leg_cache: dict[tuple[int, int], Leg] = {}
         self._node_coordinates = [
             (node, float(data["y"]), float(data["x"]))
@@ -60,12 +60,9 @@ class RoadRouter:
     def load_or_download(
         cls,
         graph_path: str | Path | None = None,
-        allow_external_destinations: bool = False,
     ) -> "RoadRouter":
         """저장된 노원구 도로망을 불러오고, 없으면 OpenStreetMap에서 받습니다."""
         graph_file = Path(graph_path or ROAD_GRAPH_PATH)
-        if allow_external_destinations and graph_path is None:
-            graph_file = ROAD_NETWORK_DIR / "nowon_drive_external_buffer.graphml"
 
         try:
             graph_file.parent.mkdir(parents=True, exist_ok=True)
@@ -77,11 +74,6 @@ class RoadRouter:
 
             if graph_file.exists():
                 graph = ox.load_graphml(graph_file)
-            elif allow_external_destinations:
-                boundary_gdf = ox.geocode_to_gdf(NOWON_PLACE_QUERY)
-                buffered = boundary_gdf.to_crs(epsg=5186).geometry.buffer(3_000).to_crs(epsg=4326)
-                graph = ox.graph_from_polygon(buffered.unary_union, network_type="drive", simplify=True)
-                ox.save_graphml(graph, filepath=graph_file)
             else:
                 graph = ox.graph_from_place(NOWON_PLACE_QUERY, network_type="drive", simplify=True)
                 ox.save_graphml(graph, filepath=graph_file)
@@ -89,7 +81,7 @@ class RoadRouter:
             graph = cls._ensure_travel_times(graph)
             # 도로 속도와 이동 시간도 저장해 다음 실행 때 다시 사용할 수 있게 합니다.
             ox.save_graphml(graph, filepath=graph_file)
-            return cls(graph, boundary, graph_file, allow_external_destinations)
+            return cls(graph, boundary, graph_file)
         except Exception as exc:
             raise MapDataError(
                 "노원구 OSM 도로망을 불러오지 못했습니다. 인터넷 연결과 OSM 응답을 확인한 뒤 다시 시도해 주세요."
@@ -143,17 +135,15 @@ class RoadRouter:
         label: str,
         latitude: float,
         longitude: float,
-        require_nowon: bool = True,
     ) -> Location:
-        if require_nowon and not self.is_in_nowon(latitude, longitude):
-            raise ValueError("출발지는 서울 노원구 안의 주소를 입력해 주세요.")
+        if not self.is_in_nowon(latitude, longitude):
+            raise ValueError("출발지와 목적지는 서울 노원구 안에 있어야 합니다.")
         node_id = self.nearest_node(latitude, longitude)
         node_data = self.graph.nodes[node_id]
         distance_to_road = haversine_km(latitude, longitude, float(node_data["y"]), float(node_data["x"]))
         if distance_to_road > 5.0:
             raise ValueError("입력 위치에서 가까운 차량 통행 도로를 찾지 못했습니다.")
-        if not require_nowon and not self.allow_external_destinations and not self.is_in_nowon(latitude, longitude):
-            raise ValueError("노원구 외 목적지는 외부 목적지 허용 설정을 켜야 합니다.")
+
         return Location(location_id, label, latitude, longitude, int(node_id))
 
     def geocode_address(
@@ -161,7 +151,6 @@ class RoadRouter:
         address: str,
         location_id: str,
         label: str,
-        require_nowon: bool = True,
     ) -> Location:
         try:
             result = ox.geocode(address)
@@ -175,7 +164,6 @@ class RoadRouter:
             label,
             float(latitude),
             float(longitude),
-            require_nowon=require_nowon,
         )
 
     def location_for_node(self, node_id: int, label: str | None = None) -> Location:

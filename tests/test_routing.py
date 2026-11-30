@@ -1,7 +1,13 @@
 import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import networkx as nx
+from shapely.geometry import box
 
 from algorithms.greedy import greedy_route
 from algorithms.route_optimizer import exact_route
+from services.routing_service import RoadRouter
 from tests.helpers import two_passenger_problem
 
 
@@ -28,6 +34,24 @@ class RoutingTests(unittest.TestCase):
         self.assertIsNotNone(plan)
         self.assertTrue(plan.feasible)
         self.assertEqual(set(plan.detour_minutes), {"A", "B"})
+
+    def test_coordinates_outside_nowon_are_rejected(self):
+        router = self._make_router()
+        with self.assertRaisesRegex(ValueError, "서울 노원구 안"):
+            router.location_from_coordinates("outside", "목적지", 37.65, 127.11)
+
+    def test_addresses_outside_nowon_are_rejected(self):
+        router = self._make_router()
+        with patch("services.routing_service.ox.geocode", return_value=(37.65, 127.11)):
+            with self.assertRaisesRegex(ValueError, "서울 노원구 안"):
+                router.geocode_address("노원구 밖 주소", "outside", "목적지")
+
+    @staticmethod
+    def _make_router():
+        graph = nx.MultiDiGraph()
+        graph.add_node(1, x=127.05, y=37.65)
+        boundary = box(127.0, 37.6, 127.1, 37.7)
+        return RoadRouter(graph, boundary, Path("nowon.graphml"))
 
 
 if __name__ == "__main__":
