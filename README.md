@@ -142,6 +142,7 @@ CSV 예제는 [`data/sample_passengers.csv`](data/sample_passengers.csv)입니�
 ```
 
 테스트는 승차·하차 순서, 탑승 인원, 우회 시간, 요금 나누기, 합승 그룹, 경로 계산, 실행 기록 저장을 확인합니다. 실제 노원구 도로 지도를 이용한 통합 확인도 진행했습니다.
+GitHub Actions도 `main` 브랜치에 변경사항을 올리거나 Pull Request를 만들 때 같은 테스트를 자동으로 실행합니다.
 
 아래는 같은 가상 승객 요청에서 처음 5명부터 20명까지 계산한 예시입니다. 이미 내려받은 도로 지도를 사용했으며, 컴퓨터와 캐시 상태에 따라 시간은 달라집니다. 자세한 결과는 [`data/benchmark_results.csv`](data/benchmark_results.csv)에 있습니다.
 
