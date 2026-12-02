@@ -14,7 +14,7 @@ from config import (
 )
 from database.db_manager import SimulationStore
 from models.passenger import Passenger
-from services.demo_data import generate_demo_passengers
+from services.demo_data import SAMPLE_ADDRESS_TRIPS, generate_demo_passengers
 from services.fare_service import FareSettings
 from services.optimization_service import OptimizationResult, optimize_passengers
 from services.routing_service import MapDataError, RoadRouter
@@ -155,14 +155,20 @@ def _render_input_form(input_mode: str, uploaded: pd.DataFrame | None) -> tuple[
             passenger_count = 0
             seed = 42
         else:
-            data = pd.DataFrame({
-                "passenger_id": [f"P{i:02d}" for i in range(1, 6)],
-                "pickup_address": [""] * 5,
-                "dropoff_address": [""] * 5,
-                "max_detour_min": [DEFAULT_DETOUR_MINUTES] * 5,
-                "share_allowed": [True] * 5,
-            })
-            st.caption("주소 검색어는 좌표 변환을 위해 OpenStreetMap 지오코더로 전송됩니다. 이름·전화번호 등은 입력하지 마세요.")
+            data = pd.DataFrame([
+                {
+                    "passenger_id": passenger_id,
+                    "pickup_address": pickup_address,
+                    "dropoff_address": dropoff_address,
+                    "max_detour_min": DEFAULT_DETOUR_MINUTES,
+                    "share_allowed": True,
+                }
+                for passenger_id, pickup_address, dropoff_address in SAMPLE_ADDRESS_TRIPS
+            ])
+            st.caption(
+                "주소 검색 시연 예시가 미리 입력되어 있습니다. 표에서 바꿀 수 있으며, "
+                "주소는 좌표 변환을 위해 OpenStreetMap 지오코더로 전송됩니다. 이름·전화번호 등은 입력하지 마세요."
+            )
             rows = st.data_editor(
                 data,
                 key="address_editor",

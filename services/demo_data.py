@@ -9,6 +9,14 @@ from config import MAX_DEMO_PASSENGERS, MIN_DEMO_PASSENGERS
 from models.passenger import Passenger
 from services.routing_service import MapDataError, RoadRouter, haversine_km
 
+SAMPLE_ADDRESS_TRIPS = (
+    ("P01", "서울특별시 노원구 노해로 437", "서울특별시 노원구 동일로 1229"),
+    ("P02", "서울특별시 노원구 한글비석로 160", "서울특별시 노원구 동일로 1697"),
+    ("P03", "서울특별시 노원구 중계로 181", "서울특별시 노원구 노원로 261"),
+    ("P04", "서울특별시 노원구 노원로1길 68", "서울특별시 노원구 초안산로5길 28"),
+    ("P05", "서울특별시 노원구 한글비석로 279", "서울특별시 노원구 상계로 118"),
+)
+
 
 def generate_demo_passengers(
     router: RoadRouter,
