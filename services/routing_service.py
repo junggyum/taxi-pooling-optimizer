@@ -84,7 +84,8 @@ class RoadRouter:
             return cls(graph, boundary, graph_file)
         except Exception as exc:
             raise MapDataError(
-                "노원구 OSM 도로망을 불러오지 못했습니다. 인터넷 연결과 OSM 응답을 확인한 뒤 다시 시도해 주세요."
+                f"노원구 OSM 도로망을 불러오지 못했습니다: {exc}. "
+                "인터넷 연결과 OSM 응답을 확인한 뒤 다시 시도해 주세요."
             ) from exc
 
     @staticmethod

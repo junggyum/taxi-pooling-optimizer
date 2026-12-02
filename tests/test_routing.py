@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import networkx as nx
@@ -7,7 +8,7 @@ from shapely.geometry import box
 
 from algorithms.greedy import greedy_route
 from algorithms.route_optimizer import exact_route
-from services.routing_service import RoadRouter
+from services.routing_service import MapDataError, RoadRouter
 from tests.helpers import two_passenger_problem
 
 
@@ -52,6 +53,21 @@ class RoutingTests(unittest.TestCase):
         with patch("services.routing_service.ox.geocode", return_value=(37.65, 127.11)):
             with self.assertRaisesRegex(ValueError, "서울 노원구 안"):
                 router.geocode_address("노원구 밖 주소", "outside", "목적지")
+
+    def test_map_download_error_keeps_the_original_reason(self):
+        with TemporaryDirectory() as temporary_directory:
+            cache_dir = Path(temporary_directory) / "http"
+            graph_path = Path(temporary_directory) / "nowon.graphml"
+            with (
+                patch("services.routing_service.OSM_CACHE_DIR", cache_dir),
+                patch("services.routing_service.ox.settings.cache_folder", str(cache_dir)),
+                patch.object(RoadRouter, "_load_boundary", return_value=box(127.0, 37.6, 127.1, 37.7)),
+                patch("services.routing_service.ox.graph_from_place", side_effect=OSError("test network offline")),
+            ):
+                with self.assertRaisesRegex(MapDataError, "test network offline") as error:
+                    RoadRouter.load_or_download(graph_path)
+
+        self.assertIsInstance(error.exception.__cause__, OSError)
 
     @staticmethod
     def _make_router():
