@@ -24,10 +24,21 @@ Windows 64비트와 Python 3.13.17에서 확인했습니다. 필요한 라이브
 
 ## 설치하고 실행하기
 
-Windows PowerShell에서 저장소 폴더를 연 뒤 아래 명령을 차례로 실행합니다.
+Windows PowerShell에서 저장소 폴더를 연 뒤, 가상환경을 만드는 명령은 아래 둘 중 컴퓨터에서 인식되는 것 하나만 실행합니다.
+
+```powershell
+python -m venv .venv
+```
+
+`python`이 인식되지 않고 Python Launcher가 설치되어 있으면 다음 명령을 사용합니다.
 
 ```powershell
 py -3.13 -m venv .venv
+```
+
+가상환경을 만든 뒤에는 아래 명령을 실행합니다.
+
+```powershell
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m streamlit run app.py
