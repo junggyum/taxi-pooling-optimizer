@@ -132,7 +132,7 @@ CSV 예제는 [`data/sample_passengers.csv`](data/sample_passengers.csv)입니�
 개별 예상 요금은 아래 가정으로 계산한 뒤 100원 단위로 반올림합니다.
 
 ```text
-기본요금 4,800원 (2026년 기준 서울 택시 기본요금 참고)
+기본요금 4,800원 (서울시 중형택시 주간 요금 기준, [서울 택시요금 안내](https://news.seoul.go.kr/traffic/archives/1659?listPage=1))
 + max(0, 도로 거리(km) - 1.6km) × 1,000원
 + 예상 시간(분) × 80원
 ```
